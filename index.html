@@ -272,10 +272,7 @@
         <img src="icon-192.png" alt="Настолки" />
         <h1>Настольные игры</h1>
       </div>
-      <div class="top-actions">
-        <button class="home-link" id="backupBtn" type="button" title="Экспорт / импорт JSON">JSON</button>
-        <a class="home-link" href="../">← Хаб</a>
-      </div>
+
     </div>
     <div class="tabs">
       <button class="tab active" data-tab="played" type="button">
@@ -459,26 +456,6 @@
     </form>
   </dialog>
 
-  <!-- Модал экспорт / импорт JSON -->
-  <dialog id="backupDialog">
-    <div class="form-grid">
-      <h2 style="margin:0;font-size:18px;">Резервная копия (JSON)</h2>
-      <p style="margin:0;font-size:13px;color:var(--muted);">
-        Сохраните список игр в файл или восстановите из JSON.
-      </p>
-      <div class="shop-links">
-        <button class="btn primary" type="button" id="exportJsonBtn">Скачать JSON</button>
-        <label class="btn" style="cursor:pointer;">
-          Импортировать JSON
-          <input type="file" id="importJsonInput" accept="application/json,.json" style="display:none;" />
-        </label>
-      </div>
-      <div class="modal-actions">
-        <button class="btn" type="button" onclick="backupDialog.close()">Закрыть</button>
-      </div>
-    </div>
-  </dialog>
-
   <script>
     const STORAGE_KEY = 'byt_boardgames_v1';
     const LEGACY_KEYS = ['games_boardgames_v1', 'boardgames_v1'];
@@ -526,7 +503,6 @@
     const listEl = document.getElementById('list');
     const detailDialog = document.getElementById('detailDialog');
     const formDialog = document.getElementById('formDialog');
-    const backupDialog = document.getElementById('backupDialog');
     const form = document.getElementById('gameForm');
     const nameInput = document.getElementById('nameInput');
     const genreSelect = document.getElementById('genreSelect');
@@ -949,33 +925,6 @@
         state.tab = tab.dataset.tab;
         render();
       });
-    });
-
-    document.getElementById('backupBtn').addEventListener('click', () => backupDialog.showModal());
-    document.getElementById('exportJsonBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state.games, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `games-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-    document.getElementById('importJsonInput').addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        const text = await file.text();
-        const data = JSON.parse(text);
-        if (!Array.isArray(data)) throw new Error('Invalid format');
-        state.games = data.map(normalizeGame);
-        saveGames();
-        backupDialog.close();
-        render();
-      } catch {
-        alert('Не удалось прочитать JSON-файл.');
-      }
-      e.target.value = '';
     });
 
     document.getElementById('addBtn').addEventListener('click', openAdd);
